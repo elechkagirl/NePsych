@@ -149,6 +149,20 @@ async def telegram_webhook(request: Request):
 async def root():
     return {"status": "ok", "service": "psy-chat"}
 
+@app.on_event("startup")
+async def startup_event():
+    # Сервер сам сообщает Telegram, куда присылать ответы
+    try:
+        webhook_url = "https://psy-server.onrender.com/webhook/telegram"
+        requests.post(
+            f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/setWebhook",
+            json={"url": webhook_url},
+            timeout=10
+        )
+        print("Webhook set successfully")
+    except Exception as e:
+        print("Webhook error:", e)
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
