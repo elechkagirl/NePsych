@@ -145,7 +145,6 @@ async def telegram_webhook(request: Request):
                 save_msg(sid, "bot", text)
 
     return {"ok": True}
-
 @app.get("/")
 async def root():
     return {"status": "ok", "service": "psy-chat"}
