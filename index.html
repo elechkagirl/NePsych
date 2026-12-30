@@ -151,7 +151,7 @@
   <div class="container nav">
     <div class="logo">Психолог · онлайн</div>
     <nav class="nav-links">
-      <a href="#about">Обо мне</a>
+      <a href="#join">Стать психологом</a>
       <a href="#topics">Запросы</a>
       <a href="#how">Как это работает</a>
       <a href="#prices">Цены</a>
@@ -480,7 +480,37 @@
     </div>
   </section>
 </main>
+  <!-- JOIN / СТАТЬ ПСИХОЛОГОМ -->
+  <section id="join" style="padding: 64px 0; background: var(--pink-soft);">
+    <div class="container">
+      <h2 class="section-title">Стать психологом на платформе</h2>
+      <div class="grid grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        
+        <div class="card">
+          <h3>Условия</h3>
+          <p>Фиксированная оплата за размещение — [сумма] ₽/мес. Включено:</p>
+          <ul>
+            <li>Профиль в каталоге специалистов</li>
+            <li>Поток клиентов из анонимного чата (мы подбираем под запрос)</li>
+            <li>Продвижение сайта в соцсетях</li>
+            <li>Участие в супервизорской группе</li>
+          </ul>
+        </div>
 
+        <div class="card">
+          <h3>Что мы проверяем</h3>
+          <ul>
+            <li>Диплом о высшем психологическом образовании</li>
+            <li>Метод работы (КПТ, психодрама, телесная терапия и др.)</li>
+            <li>Участие в супервизии (для начинающих — обязательно)</li>
+          </ul>
+          <p style="margin-top:12px;">Свяжитесь с нами: <a href="mailto:ваш@email.ru">ваш@email.ru</a></p>
+        </div>
+
+      </div>
+      <p class="note-center" style="margin-top:20px;">Оплата не гарантирует конкретного количества клиентов — это услуга размещения и продвижения.</p>
+    </div>
+  </section>
 <footer>
   <div class="container">
     <p style="margin:0 0 6px;">© 2026 Психологическое консультирование. Самозанятый [ФИО], ИНН [номер].</p>
@@ -537,7 +567,6 @@
     if (!text) return;
     addMsg(text, 'user');
     input.value = '';
-
     try {
       const res = await fetch(BACKEND_URL, {
         method: 'POST',
@@ -545,7 +574,17 @@
         body: JSON.stringify({ session_id: sessionId, text: text })
       });
       const data = await res.json();
-      
+
+      // ВСТАВИТЬ СЮДА
+      if (!window.specialsShown) {
+        window.specialsShown = true;
+        addMsg(
+          "Сейчас на платформе работает специалист:\n\n• [Эльмира] — самооценка, отношения, чувство вины\n  Стоимость: [4000] ₽ за 50 минут\n\nЕсли хотите записаться или задать вопрос, просто напишите сюда.",
+          'bot'
+        );
+      }
+
+    } catch (e) {
     } catch (e) {
       addMsg('Сейчас не удалось отправить сообщение. Попробуйте ещё раз или напишите позже.', 'bot');
     }
