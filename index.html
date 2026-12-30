@@ -551,23 +551,34 @@
     }
   }
 
-  // Опрос новых ответов (если вы отвечаете из Telegram/MAX)
-    let lastBotMsgId = 0;
+  // Опрос новых ответов
+  let seenMessages = new Set();
+  let firstPoll = true;
 
   async function pollReplies() {
     try {
-      const res = await fetch(BACKEND_URL + "/poll?session_id=" + encodeURIComponent(sessionId) + "&since=" + lastBotMsgId);
+      const pollUrl = BACKEND_URL.replace("/api/chat", "/api/chat/poll") + "?session_id=" + encodeURIComponent(sessionId);
+      const res = await fetch(pollUrl);
       const data = await res.json();
+
       if (data.messages && data.messages.length) {
         data.messages.forEach(m => {
-          addMsg(m.text || m, 'bot');
-          if (m.id && m.id > lastBotMsgId) {
-            lastBotMsgId = m.id;
+          const text = m.text || m;
+          const key = (m.id || "") + "|" + text;
+
+          // При первой загрузке запоминаем старые сообщения, но не показываем их
+          if (firstPoll) {
+            seenMessages.add(key);
+          } else if (!seenMessages.has(key)) {
+            seenMessages.add(key);
+            addMsg(text, 'bot');
           }
         });
+        firstPoll = false;
       }
     } catch (e) { /* тихо игнорируем */ }
   }
+
   setInterval(pollReplies, 3000);
 </script>
 
