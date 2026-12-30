@@ -545,7 +545,7 @@
         body: JSON.stringify({ session_id: sessionId, text: text })
       });
       const data = await res.json();
-      if (data.reply) addMsg(data.reply, 'bot');
+      
     } catch (e) {
       addMsg('Сейчас не удалось отправить сообщение. Попробуйте ещё раз или напишите позже.', 'bot');
     }
@@ -564,6 +564,7 @@
       if (data.messages && data.messages.length) {
         data.messages.forEach(m => {
           const text = m.text || m;
+          if (text.includes("Спасибо, что написали")) return;
           const key = (m.id || "") + "|" + text;
 
           // При первой загрузке запоминаем старые сообщения, но не показываем их
