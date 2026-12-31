@@ -573,7 +573,13 @@
         body: JSON.stringify({ session_id: sessionId, text: text })
       });
       const data = await res.json();
-
+      if (!window.specialistsShown) {
+        window.specialistsShown = true;
+        addMsg(
+          "Сейчас на платформе работает специалист:\n\n• Эльмира — трудные жизненные ситуации\n  Стоимость: 7000₽ за 50 минут\n\nЕсли хотите записаться или задать вопрос, просто напишите сюда.",
+          'bot'
+        );
+      }
       // ВСТАВИТЬ СЮДА
       if (!window.specialsShown) {
         window.specialsShown = true;
