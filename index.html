@@ -519,13 +519,13 @@
 </footer>
 
 <!-- CHAT WIDGET: теперь подключается к вашему backend -->
-function toggleChat() {
+  <script>
+    function toggleChat() {
   document.getElementById('chatPanel').classList.toggle('open');
 }
 function openChat() {
   document.getElementById('chatPanel').classList.add('open');
 }
-  <script>
   <button class="chat-toggle" onclick="toggleChat()" aria-label="Открыть чат">💬</button>
 <div class="chat-panel" id="chatPanel">
   <div class="chat-header">Анонимный чат</div>
