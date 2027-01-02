@@ -518,30 +518,123 @@
   </div>
 </footer>
 
-<!-- CHAT WIDGET: теперь подключается к вашему backend -->
-  <script>
-    function toggleChat() {
-  document.getElementById('chatPanel').classList.toggle('open');
-}
-function openChat() {
-  document.getElementById('chatPanel').classList.add('open');
-}
-  <button class="chat-toggle" onclick="toggleChat()" aria-label="Открыть чат">💬</button>
+<!-- ================= БЛОК ЧАТА (КНОПКА + ПАНЕЛЬ + СКРИПТ) ================= -->
+<button class="chat-toggle" onclick="toggleChat()" aria-label="Открыть чат">💬</button>
+
 <div class="chat-panel" id="chatPanel">
   <div class="chat-header">Анонимный чат</div>
+
   <div class="chat-body" id="chatBody">
     <div class="msg bot">Здравствуйте. Здесь можно анонимно рассказать, что вас беспокоит. Я психолог, отвечу и помогу понять, чем могу быть полезна.</div>
   </div>
+
   <div class="chat-input">
     <input id="chatInput" type="text" placeholder="Напишите сообщение…" onkeydown="if(event.key==='Enter') sendMsg()">
     <button onclick="sendMsg()">→</button>
   </div>
+
   <div class="chat-disclaimer">
     Сообщения передаются в Telegram. Если сейчас очень тяжело — см. раздел «Кризисная помощь».
   </div>
 </div>
 
 <script>
+  // Адрес вашего сервера (Web Service на Render)
+  const BACKEND_URL = "https://psy-server.onrender.com/api/chat";
+
+  // Уникальный анонимный ID посетителя (хранится в браузере)
+  let sessionId = sessionStorage.getItem("chat_session_id");
+  if (!sessionId) {
+    sessionId = "sess_" + Math.random().toString(36).slice(2, 10) + Date.now();
+    sessionStorage.setItem("chat_session_id", sessionId);
+  }
+
+  // Открытие / закрытие чата
+  function toggleChat() {
+    const panel = document.getElementById('chatPanel');
+    if (panel) panel.classList.toggle('open');
+  }
+
+  function openChat() {
+    const panel = document.getElementById('chatPanel');
+    if (panel) panel.classList.add('open');
+  }
+
+  // Добавление пузыря в чат
+  function addMsg(text, who) {
+    const body = document.getElementById('chatBody');
+    if (!body) return;
+    const div = document.createElement('div');
+    div.className = 'msg ' + who;
+    div.textContent = text;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  // Флаг, чтобы один раз показать список специалистов
+  let specialistsShown = false;
+
+  // Отправка сообщения с сайта
+  async function sendMsg() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMsg(text, 'user');
+    input.value = '';
+
+    try {
+      const res = await fetch(BACKEND_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, text: text })
+      });
+      const data = await res.json();
+
+      // Показываем информацию о специалисте один раз после первого сообщения
+      if (!specialistsShown) {
+        specialistsShown = true;
+        addMsg(
+          "Сейчас на платформе работает специалист:\n\n• Анна — самооценка, отношения, чувство вины\n  Стоимость: 3 000 ₽ за 50 минут\n\nЕсли хотите записаться или задать вопрос, просто напишите сюда.",
+          'bot'
+        );
+      }
+    } catch (e) {
+      addMsg('Сейчас не удалось отправить сообщение. Попробуйте ещё раз или напишите позже.', 'bot');
+    }
+  }
+
+  // Опрос новых ответов из Telegram (без дублей)
+  let seenMessages = new Set();
+  let firstPoll = true;
+
+  async function pollReplies() {
+    try {
+      const pollUrl = BACKEND_URL.replace("/api/chat", "/api/chat/poll") + "?session_id=" + encodeURIComponent(sessionId);
+      const res = await fetch(pollUrl);
+      const data = await res.json();
+
+      if (data.messages && data.messages.length) {
+        data.messages.forEach(m => {
+          const text = m.text || m;
+          if (text.includes("Спасибо, что написали")) return;
+
+          const key = (m.id || "") + "|" + text;
+
+          if (firstPoll) {
+            seenMessages.add(key);
+          } else if (!seenMessages.has(key)) {
+            seenMessages.add(key);
+            addMsg(text, 'bot');
+          }
+        });
+        firstPoll = false;
+      }
+    } catch (e) { /* тихо игнорируем */ }
+  }
+
+  setInterval(pollReplies, 3000);
+
   // ВАЖНО: укажите здесь адрес вашего backend (см. часть 2)
   const BACKEND_URL = "https://psy-server.onrender.com/api/chat";
 
