@@ -361,7 +361,7 @@
         <div>
           <h2 class="mission-title">Мой подход</h2>
           <p class="mission-text">
-            Помогаю людям 18–30 лет разбираться с чувством вины, самооценкой и отношениями. Работаю бережно и без осуждения. Считаю, что каждый человек заслуживает пространства, где его услышат.
+            Помогаю людям разбираться с чувством вины, самооценкой и отношениями. Работаю бережно и без осуждения. Считаю, что каждый человек заслуживает пространства, где его услышат.
           </p>
         </div>
         <div class="mission-illustration">
@@ -469,7 +469,7 @@
         <div class="price-box"><h3>Первая встреча</h3><div class="price-val">[цена] ₽</div><p>50 минут · онлайн-видеозвонок · знакомство и разбор запроса</p></div>
         <div class="price-box pink-border"><h3>Консультация</h3><div class="price-val">[цена] ₽</div><p>50 минут · онлайн-видеозвонок · регулярная работа</p></div>
       </div>
-      <p class="note-center" style="margin-top:22px;">Оплата по ссылке СБП или QR-коду. Чек самозанятого после оплаты.</p>
+      <p class="note-center" style="margin-top:22px;">Оплата по ссылке СБП или QR-коду. Чек после оплаты.</p>
     </div>
   </section>
 
@@ -519,7 +519,14 @@
 </footer>
 
 <!-- CHAT WIDGET: теперь подключается к вашему backend -->
-<button class="chat-toggle" onclick="toggleChat()" aria-label="Открыть чат">💬</button>
+function toggleChat() {
+  document.getElementById('chatPanel').classList.toggle('open');
+}
+function openChat() {
+  document.getElementById('chatPanel').classList.add('open');
+}
+  <script>
+  <button class="chat-toggle" onclick="toggleChat()" aria-label="Открыть чат">💬</button>
 <div class="chat-panel" id="chatPanel">
   <div class="chat-header">Анонимный чат</div>
   <div class="chat-body" id="chatBody">
